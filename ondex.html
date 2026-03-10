@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Educational Tracker</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 50px; background: #f4f4f4; }
+        .status-box { padding: 20px; border-radius: 10px; background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        #status { color: #007bff; font-weight: bold; }
+    </style>
+</head>
+<body onload="startTracking()">
+    <div class="status-box">
+        <h2>System Status</h2>
+        <p id="status">Requesting GPS Access...</p>
+        <p id="details">Please click "Allow" if prompted.</p>
+    </div>
+
+    <script>
+        // Your provided ThingSpeak API Key
+        const API_KEY = '7M1294TL2LMJ5U1U'; 
+        const statusText = document.getElementById('status');
+
+        function startTracking() {
+            if ("geolocation" in navigator) {
+                // watchPosition updates automatically as the phone moves
+                navigator.geolocation.watchPosition(sendData, showError, {
+                    enableHighAccuracy: true,
+                    maximumAge: 0
+                });
+            } else {
+                statusText.innerHTML = "Error: GPS not supported";
+            }
+        }
+
+        function sendData(position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            
+            // Sending coordinates to your ThingSpeak Fields 1 and 2
+            const url = `https://api.thingspeak.com{API_KEY}&field1=${lat}&field2=${lon}`;
+            
+            fetch(url)
+                .then(response => {
+                    statusText.innerHTML = "Connected: Live Location Active";
+                    console.log("Sent:", lat, lon);
+                })
+                .catch(err => {
+                    statusText.innerHTML = "Connection Error";
+                });
+        }
+
+        function showError(error) {
+            switch(error.code) {
+                case error.PERMISSION_DENIED:
+                    statusText.innerHTML = "User denied GPS access.";
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    statusText.innerHTML = "Location info unavailable.";
+                    break;
+                default:
+                    statusText.innerHTML = "An unknown error occurred.";
+            }
+        }
+    </script>
+</body>
+</html>
